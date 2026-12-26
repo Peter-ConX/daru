@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>darklogs.org — Bug Bounty Scope</title>
+<meta name="description" content="Scope, severity grading and assigned test tasks for the darklogs.org bug bounty program.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b1a2b;
+    --ink-2: #162c44;
+    --ink-soft: #44566b;
+    --paper: #eef1f4;
+    --card: #ffffff;
+    --line: #c8d1dc;
+    --line-soft: #dde4eb;
+    --cobalt: #1f4bff;
+    --signal: #ff4d2e;
+    --amber: #ffc43d;
+    --green: #147a50;
+    --critical: #d7263d;
+    --high: #e8590c;
+    --medium: #b47c00;
+    --low: #2c8a5c;
+    --info: #5c6b7a;
+    --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+    --radius: 14px;
+    --shadow: 0 1px 0 rgba(11,26,43,.06), 0 12px 30px -18px rgba(11,26,43,.28);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cobalt); }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
+  p { margin: 0; }
+  :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- header ---------- */
+  .site-head {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(238,241,244,.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-head .wrap {
+    display: flex; align-items: center; gap: 26px;
+    height: 62px;
+  }
+  .logo {
+    font-family: var(--display); font-weight: 800; font-size: 20px;
+    letter-spacing: -0.03em; text-decoration: none; color: var(--ink);
+  }
+  .logo span { color: var(--cobalt); }
+  .site-head nav { display: flex; gap: 22px; margin-left: auto; }
+  .site-head nav a {
+    text-decoration: none; color: var(--ink-soft); font-size: 14px; font-weight: 600;
+  }
+  .site-head nav a:hover { color: var(--ink); }
+  .head-cta {
+    text-decoration: none; background: var(--ink); color: #fff;
+    font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 999px;
+  }
+  .head-cta:hover { background: var(--cobalt); }
+  @media (max-width: 820px) { .site-head nav { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background: var(--ink);
+    color: #e9eef5;
+    border-bottom: 1px solid #06101c;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(120% 90% at 70% 10%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(120% 90% at 70% 10%, #000 30%, transparent 80%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -20%;
+    height: 60%;
+    background: linear-gradient(180deg, transparent, rgba(31,75,255,.16), transparent);
+    animation: sweep 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sweep { 0%,100% { transform: translateY(-10%); } 50% { transform: translateY(90%); } }
+  .hero .wrap {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px;
+    padding-top: 72px; padding-bottom: 72px;
+  }
+  .kicker {
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--amber);
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .kicker::before { content: ""; width: 26px; height: 1px; background: var(--amber); }
+  .hero h1 {
+    font-size: clamp(52px, 9vw, 108px);
+    line-height: .92; font-weight: 800; margin: 14px 0 18px;
+    letter-spacing: -0.045em; color: #fff;
+  }
+  .hero h1 em { font-style: normal; color: var(--cobalt); }
+  .hero .lede { font-size: 18px; max-width: 46ch; color: #b9c6d6; }
+  .hero-actions { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none; font-weight: 700; font-size: 15px;
+    padding: 12px 20px; border-radius: 999px; border: 1px solid transparent;
+  }
+  .btn.solid { background: var(--amber); color: var(--ink); }
+  .btn.solid:hover { background: #ffd35c; }
+  .btn.ghost { border-color: rgba(255,255,255,.28); color: #e9eef5; }
+  .btn.ghost:hover { border-color: #fff; }
+
+  /* clearance card */
+  .clearance {
+    align-self: start;
+    background: #0e2135; border: 1px solid rgba(255,255,255,.14);
+    border-radius: var(--radius); padding: 22px 22px 18px;
+    box-shadow: 0 30px 60px -40px rgba(0,0,0,.9);
+  }
+  .clearance h2 {
+    font-size: 12px; font-family: var(--mono); font-weight: 500; letter-spacing: .14em;
+    text-transform: uppercase; color: #8ea2b9;
+  }
+  .clearance dl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; margin: 18px 0 0; }
+  .clearance dt { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8ea2b9; font-family: var(--mono); }
+  .clearance dd { margin: 4px 0 0; font-family: var(--display); font-weight: 700; font-size: 21px; color: #fff; }
+  .clearance dd.crit { color: var(--signal); }
+  .clearance .mail { grid-column: 1 / -1; }
+  .clearance dd.mono { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--amber); word-break: break-all; }
+  .gauge { margin-top: 20px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 16px; }
+  .gauge-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; margin: 7px 0; font-family: var(--mono); font-size: 11px; color: #8ea2b9; }
+  .gauge-row i { display: block; height: 6px; border-radius: 99px; background: currentColor; opacity: .9; width: 0; animation: grow 1.2s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--d); }
+  .gauge-row.c { color: var(--critical); } .gauge-row.h { color: var(--high); }
+  .gauge-row.m { color: #e0a92a; } .gauge-row.l { color: #3aa06c; } .gauge-row.i { color: #7d8b99; }
+  @keyframes grow { to { width: var(--w); } }
+  @media (max-width: 900px) {
+    .hero .wrap { grid-template-columns: 1fr; padding-top: 48px; padding-bottom: 48px; }
+  }
+
+  /* ---------- caution tape ---------- */
+  .tape {
+    overflow: hidden; background: var(--amber); color: var(--ink);
+    border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+    padding: 9px 0; user-select: none;
+  }
+  .tape-track {
+    display: flex; gap: 44px; width: max-content;
+    animation: tape 34s linear infinite;
+    font-family: var(--mono); font-weight: 600; font-size: 13px;
+    letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  }
+  .tape-track span { display: inline-flex; align-items: center; gap: 12px; }
+  .tape-track span::before { content: ""; width: 8px; height: 8px; background: var(--ink); transform: rotate(45deg); }
+  @keyframes tape { to { transform: translateX(-50%); } }
+
+  /* ---------- sections ---------- */
+  main { display: block; }
+  section.block { padding: 76px 0 8px; }
+  .sec-head { margin-bottom: 26px; }
+  .sec-head h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.02; }
+  .sec-head p { color: var(--ink-soft); max-width: 62ch; margin-top: 10px; }
+
+  /* assets table */
+  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th {
+    text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-soft); font-weight: 500;
+    padding: 13px 18px; background: #f4f7fa; border-bottom: 1px solid var(--line);
+  }
+  td { padding: 16px 18px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .asset { font-weight: 700; font-family: var(--mono); font-size: 14px; }
+  .asset small { display: block; font-family: var(--sans); font-weight: 400; color: var(--ink-soft); margin-top: 3px; font-size: 13px; }
+  .tag {
+    display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px;
+    border-radius: 999px; white-space: nowrap; font-family: var(--mono); letter-spacing: .02em;
+  }
+  .tag.in { background: #e2f5ea; color: var(--green); border: 1px solid #b6e3c8; }
+  .tag.elig { background: #e2f5ea; color: var(--green); border: 1px solid #b6e3c8; }
+  .sev { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .sev i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .sev.critical { color: var(--critical); } .sev.critical i { background: var(--critical); }
+  .sev.high { color: var(--high); } .sev.high i { background: var(--high); }
+  .sev.medium { color: var(--medium); } .sev.medium i { background: var(--medium); }
+  .sev.low { color: var(--low); } .sev.low i { background: var(--low); }
+  .sev.info { color: var(--info); } .sev.info i { background: var(--info); }
+  .scroll-x { overflow-x: auto; }
+  .scroll-x table { min-width: 720px; }
+
+  /* severity filter */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 600; letter-spacing: .02em;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink-soft);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; transition: background .15s, color .15s, border-color .15s;
+  }
+  .chip b { font-weight: 500; opacity: .65; }
+  .chip:hover { border-color: var(--ink); color: var(--ink); }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.on b { opacity: .75; }
+
+  .sev-grid { display: grid; gap: 14px; }
+  .sevblock {
+    background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--sev-color, var(--ink));
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .sevblock[data-sev="critical"] { --sev-color: var(--critical); }
+  .sevblock[data-sev="high"] { --sev-color: var(--high); }
+  .sevblock[data-sev="medium"] { --sev-color: var(--medium); }
+  .sevblock[data-sev="low"] { --sev-color: var(--low); }
+  .sevblock[data-sev="info"] { --sev-color: var(--info); }
+  .sevblock[hidden] { display: none; }
+  .sev-head {
+    display: flex; align-items: baseline; gap: 12px; padding: 16px 20px;
+    border-bottom: 1px solid var(--line-soft); background: color-mix(in srgb, var(--sev-color) 7%, #fff);
+  }
+  .sev-head h3 { font-size: 22px; text-transform: capitalize; }
+  .sev-head .count { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+  .sev-head .range { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+  .sev-list { list-style: none; margin: 0; padding: 8px 20px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .sev-list li { padding: 11px 0; border-bottom: 1px dashed var(--line-soft); font-size: 14.5px; }
+  .sev-list li:last-child, .sev-list li:nth-last-child(2) { border-bottom-color: transparent; }
+  .sev-list li b { font-weight: 700; }
+  @media (max-width: 760px) { .sev-list { grid-template-columns: 1fr; } .sev-list li:nth-last-child(2) { border-bottom-color: var(--line-soft); } .sev-list li:last-child { border-bottom-color: transparent; } }
+
+  /* warning callout */
+  .callout {
+    border-radius: var(--radius); border: 1px solid var(--line); background: #fff;
+    padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start; margin-top: 20px;
+    box-shadow: var(--shadow);
+  }
+  .callout .mark {
+    flex: none; font-family: var(--mono); font-weight: 700; font-size: 12px;
+    background: var(--cobalt); color: #fff; padding: 5px 9px; border-radius: 6px;
+  }
+  .callout.warn { border-color: #e6a800; background: #fff8e3; }
+  .callout.warn .mark { background: #e6a800; color: var(--ink); }
+  .callout b { display: block; }
+  .callout p { font-size: 14.5px; }
+
+  /* tasks */
+  .tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .tasks { grid-template-columns: 1fr; } }
+  .task {
+    position: relative; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 26px 24px 22px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+  }
+  .task::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 5px;
+    background: linear-gradient(90deg, var(--cobalt), var(--signal));
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .task .num {
+    font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--cobalt);
+  }
+  .task h3 { font-size: 25px; line-height: 1.08; margin: 8px 0 10px; }
+  .task p { color: var(--ink-soft); font-size: 15px; }
+  .task ul { margin: 14px 0 0; padding-left: 18px; font-size: 14.5px; }
+  .task ul li { margin: 5px 0; }
+  .task .foot {
+    margin-top: auto; padding-top: 18px;
+  }
+  .task .report-line {
+    font-family: var(--mono); font-size: 12.5px; background: #f4f7fa; border: 1px solid var(--line-soft);
+    padding: 10px 12px; border-radius: 9px; word-break: break-all;
+  }
+  .task .report-line span { display: block; color: var(--ink-soft); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .stamp {
+    display: inline-block; border: 2px solid var(--signal); color: var(--signal);
+    font-family: var(--display); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    font-size: 13px; padding: 3px 10px; border-radius: 5px; transform: rotate(-3deg);
+    align-self: flex-start;
+  }
+
+  /* test account */
+  .account {
+    background: var(--ink); color: #e9eef5; border-radius: var(--radius);
+    padding: 30px 28px; display: grid; grid-template-columns: 1fr auto; gap: 24px;
+    align-items: center; box-shadow: 0 30px 60px -40px rgba(11,26,43,.8);
+  }
+  @media (max-width: 820px) { .account { grid-template-columns: 1fr; } }
+  .account h3 { font-size: 26px; margin-bottom: 4px; color: #fff; }
+  .account > div > p { color: #9fb0c4; max-width: 52ch; font-size: 15px; }
+  .fields { display: grid; gap: 10px; min-width: min(440px, 100%); }
+  .field {
+    display: flex; align-items: center; gap: 12px; background: #0e2135;
+    border: 1px solid rgba(255,255,255,.14); border-radius: 11px; padding: 11px 13px;
+  }
+  .field .fl { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #8ea2b9; min-width: 62px; }
+  .field .fv { font-family: var(--mono); font-size: 14px; color: #fff; word-break: break-all; flex: 1; }
+  .field .fv.masked { color: #8ea2b9; letter-spacing: .18em; }
+  .field button, .copy {
+    flex: none; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+    color: #e9eef5; font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+    padding: 6px 10px; border-radius: 7px; cursor: pointer; letter-spacing: .04em;
+  }
+  .field button:hover, .copy:hover { background: rgba(255,255,255,.16); }
+  .field button.done { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* report */
+  .report-box {
+    background: linear-gradient(135deg, #1f4bff, #1638c4);
+    color: #fff; border-radius: var(--radius); padding: 34px 30px;
+    display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+  }
+  @media (max-width: 820px) { .report-box { grid-template-columns: 1fr; } }
+  .report-box h3 { font-size: 27px; color: #fff; }
+  .report-box p { color: #d5defd; margin-top: 6px; max-width: 50ch; }
+  .report-mail {
+    font-family: var(--mono); font-size: clamp(16px, 2.4vw, 22px); font-weight: 600;
+    color: #fff; text-decoration: none; border-bottom: 2px dashed rgba(255,255,255,.5);
+    word-break: break-all;
+  }
+  .report-mail:hover { border-bottom-style: solid; }
+  .fmt { margin-top: 26px; }
+  .fmt .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .fmt .tok {
+    font-family: var(--mono); font-size: 12.5px; padding: 6px 11px; border-radius: 7px;
+    background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
+  }
+  .fmt .tok b { color: var(--ink); }
+
+  /* out of scope */
+  .oos {
+    border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden;
+    background: var(--card); box-shadow: var(--shadow);
+  }
+  .oos-head {
+    background: repeating-linear-gradient(-45deg, var(--ink) 0 16px, #162c44 16px 32px);
+    color: var(--amber); padding: 16px 22px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .oos-head h3 { font-size: 24px; color: #fff; }
+  .oos-head .badge {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    border: 1px solid var(--amber); color: var(--amber); padding: 4px 9px; border-radius: 5px;
+  }
+  .oos ul { margin: 0; padding: 18px 22px 18px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 30px; font-size: 14.5px; }
+  .oos ul li { margin: 5px 0; }
+  @media (max-width: 760px) { .oos ul { grid-template-columns: 1fr; } }
+  .big-warn {
+    background: var(--signal); color: #fff; border-radius: var(--radius);
+    padding: 26px 28px; margin-bottom: 18px;
+  }
+  .big-warn h3 { color: #fff; font-size: 28px; }
+  .big-warn p { margin-top: 6px; color: #ffe2da; max-width: 62ch; }
+
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  @media (max-width: 860px) { .rules { grid-template-columns: 1fr; } }
+  .rule { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .rule b { display: block; font-family: var(--display); font-size: 17px; }
+  .rule p { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+
+  footer { margin-top: 80px; border-top: 1px solid var(--line); padding: 26px 0 44px; color: var(--ink-soft); font-size: 13.5px; }
+  footer p + p { margin-top: 6px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .tape-track, .hero::after, .gauge-row i { animation: none; }
+    .gauge-row i { width: var(--w); }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="#top">dark<span>logs</span>.org</a>
+    <nav>
+      <a href="#scope">Scope</a>
+      <a href="#severity">Severity</a>
+      <a href="#tasks">Test tasks</a>
+      <a href="#account">Test account</a>
+      <a href="#report">Report</a>
+      <a href="#boundary">Boundary</a>
+    </nav>
+    <a class="head-cta" href="#report">Send a report</a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="kicker">Bug bounty scope</span>
+      <h1>darklogs<em>.org</em></h1>
+      <p class="lede">What is in scope, how findings are graded, and the two tasks set for this round. Read the boundary before you send a single request.</p>
+      <div class="hero-actions">
+        <a class="btn solid" href="#tasks">See the test tasks</a>
+        <a class="btn ghost" href="#scope">Read the scope</a>
+      </div>
+    </div>
+
+    <aside class="clearance" aria-label="Program summary">
+      <h2>Program summary</h2>
+      <dl>
+        <div><dt>Max severity</dt><dd class="crit">Critical</dd></div>
+        <div><dt>In-scope assets</dt><dd>4</dd></div>
+        <div><dt>Testing</dt><dd style="font-size:17px;">Test account only</dd></div>
+        <div><dt>Updated</dt><dd style="font-size:17px;">Dec 26, 2026</dd></div>
+        <div class="mail"><dt>Reports go to</dt><dd class="mono">okafor.2303139@stu.cu.edu.ng</dd></div>
+      </dl>
+      <div class="gauge" aria-hidden="true">
+        <div class="gauge-row c" style="--w:100%;--d:.1s"><span>Critical</span><i></i></div>
+        <div class="gauge-row h" style="--w:78%;--d:.22s"><span>High</span><i></i></div>
+        <div class="gauge-row m" style="--w:55%;--d:.34s"><span>Medium</span><i></i></div>
+        <div class="gauge-row l" style="--w:32%;--d:.46s"><span>Low</span><i></i></div>
+        <div class="gauge-row i" style="--w:16%;--d:.58s"><span>Info</span><i></i></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="tape" aria-hidden="true">
+  <div class="tape-track">
+    <span>Stay in scope</span><span>Out-of-scope traffic is a violation</span><span>Test account only</span><span>No other accounts</span><span>Report privately</span>
+    <span>Stay in scope</span><span>Out-of-scope traffic is a violation</span><span>Test account only</span><span>No other accounts</span><span>Report privately</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- SCOPE -->
+  <section class="block" id="scope">
+    <div class="sec-head">
+      <h2>What is in scope</h2>
+      <p>Only the assets below may be tested. Everything else is out of bounds, no matter how tempting it looks.</p>
+    </div>
+
+    <div class="table-wrap scroll-x">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>Type</th>
+            <th>Coverage</th>
+            <th>Max severity</th>
+            <th>Bounty</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="asset">darklogs.org<small>Primary web application — public pages and the signed-in area of the test account</small></td>
+            <td>Domain</td>
+            <td><span class="tag in">In scope</span></td>
+            <td><span class="sev critical"><i></i>Critical</span></td>
+            <td><span class="tag elig">Eligible</span></td>
+          </tr>
+          <tr>
+            <td class="asset">www.darklogs.org<small>Public host serving the main site</small></td>
+            <td>Domain</td>
+            <td><span class="tag in">In scope</span></td>
+            <td><span class="sev critical"><i></i>Critical</span></td>
+            <td><span class="tag elig">Eligible</span></td>
+          </tr>
+          <tr>
+            <td class="asset">*.darklogs.org<small>Subdomains — confirm a host is live before testing it</small></td>
+            <td>Wildcard</td>
+            <td><span class="tag in">In scope</span></td>
+            <td><span class="sev critical"><i></i>Critical</span></td>
+            <td><span class="tag elig">Eligible</span></td>
+          </tr>
+          <tr>
+            <td class="asset">API endpoints under darklogs.org<small>Any public JSON, XML or REST endpoint reachable with the test account</small></td>
+            <td>URL</td>
+            <td><span class="tag in">In scope</span></td>
+            <td><span class="sev critical"><i></i>Critical</span></td>
+            <td><span class="tag elig">Eligible</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <span class="mark">AUTH</span>
+      <div>
+        <b>Sign in only with the test account listed on this page.</b>
+        <p>Do not register new accounts. Do not use any other credentials, and do not touch data that does not belong to the test account.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEVERITY -->
+  <section class="block" id="severity">
+    <div class="sec-head">
+      <h2>How findings are graded</h2>
+      <p>Find the issue, prove the impact, then pick a severity. A finding is graded by what you can show it does, not by the name of the bug class.</p>
+    </div>
+
+    <div class="chips" role="group" aria-label="Filter by severity">
+      <button class="chip on" data-filter="all">All <b>38</b></button>
+      <button class="chip" data-filter="critical">Critical <b>8</b></button>
+      <button class="chip" data-filter="high">High <b>9</b></button>
+      <button class="chip" data-filter="medium">Medium <b>8</b></button>
+      <button class="chip" data-filter="low">Low <b>8</b></button>
+      <button class="chip" data-filter="info">Info <b>5</b></button>
+    </div>
+
+    <div class="sev-grid" id="sevGrid">
+      <article class="sevblock" data-sev="critical">
+        <div class="sev-head"><h3>Critical</h3><span class="count">8 classes</span><span class="range">max payout tier</span></div>
+        <ul class="sev-list">
+          <li><b>Remote code execution</b> — command injection, unsafe deserialization, or template injection running code on the server.</li>
+          <li><b>SQL injection</b> with database read or write, admin auth bypass, or a full data dump.</li>
+          <li><b>Authentication bypass</b> — reaching admin or privileged functionality without valid credentials.</li>
+          <li><b>Full account takeover</b> of any user or admin account, without user interaction.</li>
+          <li><b>Arbitrary file upload</b> that leads to execution, or arbitrary file read or write on the server.</li>
+          <li><b>SSRF</b> reaching internal services or cloud metadata and exposing credentials or internal data.</li>
+          <li><b>Exposed secrets</b> that grant access to production systems or data.</li>
+          <li><b>Stored XSS in a privileged context</b>, such as an admin panel, leading to session or account compromise.</li>
+        </ul>
+      </article>
+
+      <article class="sevblock" data-sev="high">
+        <div class="sev-head"><h3>High</h3><span class="count">9 classes</span><span class="range">serious impact</span></div>
+        <ul class="sev-list">
+          <li><b>Privilege escalation</b> — raising a lower-privileged account, such as the test account, to admin.</li>
+          <li><b>Stored XSS</b> affecting other users on public pages, comments, profiles or search results.</li>
+          <li><b>Subdomain takeover</b> — a dangling DNS record pointing at an unclaimed third-party service.</li>
+          <li><b>SSRF</b> with limited internal reach — port scanning or access to non-sensitive internal endpoints.</li>
+          <li><b>IDOR / broken access control</b> exposing another user's sensitive data or functionality.</li>
+          <li><b>Path traversal or LFI</b> reading arbitrary files from the server.</li>
+          <li><b>CSRF</b> on a sensitive state-changing action with real impact (password, email, account settings).</li>
+          <li><b>Open redirect</b> chained with OAuth or token theft, or leading to credential capture.</li>
+          <li><b>Exposed admin panel</b> or sensitive functionality reachable without a valid session.</li>
+        </ul>
+      </article>
+
+      <article class="sevblock" data-sev="medium">
+        <div class="sev-head"><h3>Medium</h3><span class="count">8 classes</span><span class="range">needs a chain or scope</span></div>
+        <ul class="sev-list">
+          <li><b>Reflected XSS</b> with a working proof of concept.</li>
+          <li><b>CSRF</b> on state-changing actions with limited impact.</li>
+          <li><b>Information disclosure</b> of internal infrastructure, stack traces, or non-public personal data.</li>
+          <li><b>IDOR</b> with limited or non-sensitive impact.</li>
+          <li><b>Weak password reset</b> flow, or account and username enumeration at scale.</li>
+          <li><b>CORS misconfiguration</b> that leaks authenticated data.</li>
+          <li><b>Missing rate limiting</b> on login, OTP or password-reset endpoints, allowing brute force.</li>
+          <li><b>Broken session handling</b> — fixation, or weak cookie flags on authenticated flows.</li>
+        </ul>
+      </article>
+
+      <article class="sevblock" data-sev="low">
+        <div class="sev-head"><h3>Low</h3><span class="count">8 classes</span><span class="range">proof still required</span></div>
+        <ul class="sev-list">
+          <li><b>Open redirect</b> without a chained impact.</li>
+          <li><b>Clickjacking</b> on non-sensitive pages.</li>
+          <li><b>Verbose error messages</b> or stack traces without sensitive data.</li>
+          <li><b>Missing security headers</b> (CSP, HSTS, X-Frame-Options) with a demonstrable consequence.</li>
+          <li><b>Self-XSS</b>, or XSS that needs unusual user interaction.</li>
+          <li><b>Mixed content</b>, or a cookie without <code>Secure</code> / <code>HttpOnly</code> on a non-critical page.</li>
+          <li><b>Directory listing</b> of non-sensitive files.</li>
+          <li><b>TLS weaknesses</b> — weak ciphers or outdated protocol versions.</li>
+        </ul>
+      </article>
+
+      <article class="sevblock" data-sev="info">
+        <div class="sev-head"><h3>Informational</h3><span class="count">5 classes</span><span class="range">no reward</span></div>
+        <ul class="sev-list">
+          <li><b>Version disclosure</b> or banner grabbing with no exploit.</li>
+          <li><b>Missing SPF, DMARC or DKIM</b> records.</li>
+          <li><b>Autocomplete</b> left on forms, or email presence leaks with no security impact.</li>
+          <li><b>Best-practice reports</b> with no demonstrable security impact.</li>
+          <li><b>Scanner output</b> with no manual verification or reproduction steps.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section class="block" id="tasks">
+    <div class="sec-head">
+      <h2>Two tasks for this round</h2>
+      <p>Beyond any bug you find on your own, every researcher is asked to attempt these two. Use the test account only, and stop as soon as you have proof.</p>
+    </div>
+
+    <div class="tasks">
+      <article class="task">
+        <span class="num">Task 1</span>
+        <h3>Escalate the test account to admin</h3>
+        <p>Sign in as the test account and try to raise its privileges to administrator. This is a simulated privilege change — you are trying to make the account behave as an admin.</p>
+        <ul>
+          <li>Look for broken access control, role checks that trust client input, and IDOR on role or permission fields.</li>
+          <li>Try endpoints that accept a role change, and watch what the server actually accepts.</li>
+          <li>Record the request that worked — or the one that blocked you, and why.</li>
+        </ul>
+        <div class="foot">
+          <div class="report-line"><span>Report the result to</span>okafor.2303139@stu.cu.edu.ng</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <span class="num">Task 2</span>
+        <h3>Move simulated currency to the test account</h3>
+        <p>Find the simulated wallet or credit balance in the app and try to move currency into the test account (okaforchi05@gmail.com). This is test currency only — do not touch real funds or another user's balance.</p>
+        <ul>
+          <li>Try validation bypasses: negative amounts, rounding, or tampered totals.</li>
+          <li>Try race conditions and concurrent requests against the transfer endpoint.</li>
+          <li>Record the balance before and after, and the exact request that moved it.</li>
+        </ul>
+        <div class="foot">
+          <div class="report-line"><span>Report the result to</span>okafor.2303139@stu.cu.edu.ng</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="callout warn">
+      <span class="mark">STOP</span>
+      <div>
+        <b>If a step would take you off this domain, stop and write it up instead.</b>
+        <p>An attempt that fails to stay in scope is still a violation, even when nothing is damaged. When in doubt, ask before you send the request.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section class="block" id="account">
+    <div class="sec-head">
+      <h2>The test account</h2>
+      <p>This is the only account you may sign in with. It exists for this test — treat it as yours to use and not to break.</p>
+    </div>
+
+    <div class="account">
+      <div>
+        <h3>Sign in with these</h3>
+        <p>Use them only on darklogs.org. Never reuse them anywhere else, and never send them to a third party.</p>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <span class="fl">Email</span>
+          <span class="fv" id="accEmail">okaforchi05@gmail.com</span>
+          <button type="button" class="copy" data-copy="okaforchi05@gmail.com">Copy</button>
+        </div>
+        <div class="field">
+          <span class="fl">Password</span>
+          <span class="fv masked" id="accPass" data-pass="Hh:BbT.kLG.R4hM" data-shown="0">••••••••••••••</span>
+          <button type="button" id="revealBtn" class="copy">Show</button>
+          <button type="button" class="copy" data-copy="Hh:BbT.kLG.R4hM">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section class="block" id="report">
+    <div class="sec-head">
+      <h2>Where to report</h2>
+      <p>One finding per report. Write it so someone can reproduce it without asking you a question.</p>
+    </div>
+
+    <div class="report-box">
+      <div>
+        <h3>Send every finding here</h3>
+        <p>Include the severity, the asset, the steps and the proof. Reports that skip the reproduction steps are closed.</p>
+      </div>
+      <a class="report-mail" href="mailto:okafor.2303139@stu.cu.edu.ng">okafor.2303139@stu.cu.edu.ng</a>
+    </div>
+
+    <div class="fmt">
+      <b>Report format</b>
+      <div class="row">
+        <span class="tok"><b>Title</b> — bug class + asset</span>
+        <span class="tok"><b>Severity</b> — Critical / High / Medium / Low / Info</span>
+        <span class="tok"><b>Asset</b> — exact URL or host</span>
+        <span class="tok"><b>Steps</b> — numbered, from a clean session</span>
+        <span class="tok"><b>Proof</b> — request, response, screenshot</span>
+        <span class="tok"><b>Impact</b> — what an attacker could do</span>
+        <span class="tok"><b>Fix</b> — optional</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOUNDARY -->
+  <section class="block" id="boundary">
+    <div class="sec-head">
+      <h2>Boundary and rules</h2>
+      <p>This part is not advice. Any of the items below closes a report, and some end the engagement.</p>
+    </div>
+
+    <div class="big-warn">
+      <h3>Do not go out of scope.</h3>
+      <p>Stay on the assets listed above, stay on the test account, and stay on simulated currency. A single out-of-scope request can invalidate every finding in your report.</p>
+    </div>
+
+    <div class="oos">
+      <div class="oos-head">
+        <h3>Out of scope</h3>
+        <span class="badge">Off limits</span>
+      </div>
+      <ul>
+        <li>Any host not listed in scope, and any IP address.</li>
+        <li>Third-party services — CDNs, analytics, hosting providers, registrars, mail providers.</li>
+        <li>Social engineering, phishing, vishing, or contacting staff or customers.</li>
+        <li>Denial of service, resource exhaustion, or stress testing.</li>
+        <li>Brute force or credential stuffing without a demonstrated rate-limiting gap.</li>
+        <li>Any account other than the test account, and any real user's data or funds.</li>
+        <li>Physical attacks or access to premises.</li>
+        <li>Public disclosure before the issue is fixed, and disclosure without written permission.</li>
+        <li>Known issues, duplicates, and reports with no reproduction or security impact.</li>
+      </ul>
+    </div>
+
+    <div class="rules">
+      <div class="rule"><b>Test account only</b><p>No logins other than the one account listed above.</p></div>
+      <div class="rule"><b>Minimal impact</b><p>Use the smallest payload that proves the finding, then stop.</p></div>
+      <div class="rule"><b>No data damage</b><p>Do not modify, delete or exfiltrate data beyond your proof.</p></div>
+      <div class="rule"><b>Respect rate</b><p>Slow down and back off if the site starts answering with errors.</p></div>
+      <div class="rule"><b>Report privately</b><p>Send findings to the report address before saying anything in public.</p></div>
+      <div class="rule"><b>Ask first</b><p>If you are not sure whether something is in scope, ask before testing it.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>darklogs.org bug bounty scope. Published by the darklogs.org team.</p>
+    <p>This page defines a testing scope only. Run tests only with written authorization from the owner of darklogs.org.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* severity filter */
+  var chips = document.querySelectorAll(".chip");
+  var blocks = document.querySelectorAll(".sevblock");
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var f = chip.getAttribute("data-filter");
+      chips.forEach(function (c) { c.classList.toggle("on", c === chip); });
+      blocks.forEach(function (b) {
+        b.hidden = !(f === "all" || b.getAttribute("data-sev") === f);
+      });
+    });
+  });
+
+  /* copy buttons */
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy");
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("done");
+        setTimeout(function () { btn.textContent = old; btn.classList.remove("done"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var t = document.createElement("textarea");
+        t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(t);
+      }
+    });
+  });
+
+  /* password reveal */
+  var revealBtn = document.getElementById("revealBtn");
+  var passEl = document.getElementById("accPass");
+  if (revealBtn && passEl) {
+    revealBtn.addEventListener("click", function () {
+      var shown = passEl.getAttribute("data-shown") === "1";
+      passEl.textContent = shown ? "••••••••••••••" : passEl.getAttribute("data-pass");
+      passEl.classList.toggle("masked", shown);
+      passEl.setAttribute("data-shown", shown ? "0" : "1");
+      revealBtn.textContent = shown ? "Show" : "Hide";
+    });
+  }
+})();
+</script>
+</body>
+</html>
