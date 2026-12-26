@@ -289,6 +289,11 @@
     padding: 10px 12px; border-radius: 9px; word-break: break-all;
   }
   .task .report-line span { display: block; color: var(--ink-soft); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .task .keep {
+    margin-top: 10px; font-size: 13px; color: var(--ink-soft);
+    border-left: 3px solid var(--signal); padding-left: 10px;
+  }
+  .task .keep b { color: var(--ink); }
   .stamp {
     display: inline-block; border: 2px solid var(--signal); color: var(--signal);
     font-family: var(--display); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
@@ -609,6 +614,7 @@
         </ul>
         <div class="foot">
           <div class="report-line"><span>Report the result to</span>okafor.2303139@stu.cu.edu.ng</div>
+          <p class="keep"><b>Do not reverse the admin privilege.</b> Take a screenshot first and email it to the report address before any reversal takes place.</p>
         </div>
       </article>
 
@@ -623,8 +629,17 @@
         </ul>
         <div class="foot">
           <div class="report-line"><span>Report the result to</span>okafor.2303139@stu.cu.edu.ng</div>
+          <p class="keep"><b>Do not reverse the currency transfer.</b> Take a screenshot first and email it to the report address before any reversal takes place.</p>
         </div>
       </article>
+    </div>
+
+    <div class="callout">
+      <span class="mark">KEEP</span>
+      <div>
+        <b>Do not reverse the result.</b>
+        <p>Leave the admin privilege and the moved currency in place on the test account. Take a screenshot of the result and email it to okafor.2303139@stu.cu.edu.ng before any reversal takes place.</p>
+      </div>
     </div>
 
     <div class="callout warn">
@@ -729,6 +744,7 @@
       <div class="rule"><b>No data damage</b><p>Do not modify, delete or exfiltrate data beyond your proof.</p></div>
       <div class="rule"><b>Respect rate</b><p>Slow down and back off if the site starts answering with errors.</p></div>
       <div class="rule"><b>Report privately</b><p>Send findings to the report address before saying anything in public.</p></div>
+      <div class="rule"><b>No reversal</b><p>Do not undo the admin privilege or the moved currency. Screenshot the result and email it before any reversal takes place.</p></div>
       <div class="rule"><b>Ask first</b><p>If you are not sure whether something is in scope, ask before testing it.</p></div>
     </div>
   </section>
